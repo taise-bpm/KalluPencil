@@ -275,9 +275,10 @@ class MalayalamTypingApp {
 
     const themeBtn = document.getElementById('themeToggleBtn');
     if (themeBtn) {
-      themeBtn.innerHTML = theme === 'dark'
-        ? '<span class="icon">☀️</span> <span>ലൈറ്റ് മോഡ്</span>'
-        : '<span class="icon">🌙</span> <span>ഡാർക്ക് മോഡ്</span>';
+      const isDark = theme === 'dark';
+      themeBtn.textContent = isDark ? '☀️' : '🌙';
+      themeBtn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+      themeBtn.setAttribute('aria-label', themeBtn.title);
     }
   }
 
@@ -331,8 +332,20 @@ class MalayalamTypingApp {
   }
 
   fallbackCopy(text) {
-    this.editorEl.select();
-    document.execCommand('copy');
+    if (text && text !== this.editorEl.value) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+    } else {
+      this.editorEl.select();
+      document.execCommand('copy');
+    }
     this.showToast('ടെക്സ്റ്റ് കോപ്പി ചെയ്തു (Copied)');
     feedback.feedback(true);
   }
@@ -372,6 +385,12 @@ class MalayalamTypingApp {
       return;
     }
 
+    const escapedText = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br/>');
+
     const htmlContent = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
       <head>
@@ -388,7 +407,7 @@ class MalayalamTypingApp {
         </style>
       </head>
       <body>
-        <p>${text.replace(/\n/g, '<br/>')}</p>
+        <p>${escapedText}</p>
       </body>
       </html>
     `;

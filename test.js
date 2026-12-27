@@ -166,7 +166,7 @@ import('./src/speed-test.js').then(({ SpeedTestSession, MALAYALAM_SPEED_PASSAGES
     console.log('Test 6: Verifying production bundle.js syntax and DOM ID parity...');
     import('node:fs').then(({ default: fs }) => {
       const bundleCode = fs.readFileSync('src/bundle.js', 'utf8');
-      const htmlCode = fs.readFileSync('index.html', 'utf8');
+      const htmlCode = fs.readFileSync('editor.html', 'utf8');
 
       // Verify no duplicate const/let declarations on critical variables
       assert.strictEqual(
@@ -191,7 +191,7 @@ import('./src/speed-test.js').then(({ SpeedTestSession, MALAYALAM_SPEED_PASSAGES
       for (const id of ids) {
         assert.ok(
           htmlCode.includes('id="' + id + '"') || htmlCode.includes("id='" + id + "'"),
-          `Missing ID in index.html: ${id}`
+          `Missing ID in editor.html: ${id}`
         );
       }
       console.log(`✓ bundle.js parity verified across ${ids.size} DOM element IDs.`);
@@ -207,12 +207,18 @@ import('./src/speed-test.js').then(({ SpeedTestSession, MALAYALAM_SPEED_PASSAGES
       assert.ok(robotsTxt.includes('Sitemap: https://kallupencil.taise.in/sitemap.xml'), 'robots.txt must declare sitemap URL');
       assert.ok(robotsTxt.includes('Allow: /'), 'robots.txt must allow search bots');
 
+      const homeHtml = fs.readFileSync('index.html', 'utf8');
       const tutorHtml = fs.readFileSync('tutor.html', 'utf8');
       const speedtestHtml = fs.readFileSync('speedtest.html', 'utf8');
+      const aboutHtml = fs.readFileSync('about.html', 'utf8');
 
-      assert.ok(htmlCode.includes('<link rel="canonical" href="https://kallupencil.taise.in/" />'), 'index.html must have canonical tag');
+      assert.ok(sitemapXml.includes('https://kallupencil.taise.in/editor.html'), 'sitemap.xml must contain editor.html');
+      assert.ok(sitemapXml.includes('https://kallupencil.taise.in/about.html'), 'sitemap.xml must contain about.html');
+      assert.ok(homeHtml.includes('<link rel="canonical" href="https://kallupencil.taise.in/" />'), 'index.html must have canonical tag');
+      assert.ok(htmlCode.includes('<link rel="canonical" href="https://kallupencil.taise.in/editor.html" />'), 'editor.html must have canonical tag');
       assert.ok(tutorHtml.includes('<link rel="canonical" href="https://kallupencil.taise.in/tutor.html">'), 'tutor.html must have canonical tag');
       assert.ok(speedtestHtml.includes('<link rel="canonical" href="https://kallupencil.taise.in/speedtest.html">'), 'speedtest.html must have canonical tag');
+      assert.ok(aboutHtml.includes('<link rel="canonical" href="https://kallupencil.taise.in/about.html" />'), 'about.html must have canonical tag');
       console.log('✓ Sitemap, robots.txt, and canonical tags verified for https://kallupencil.taise.in/');
 
       console.log('\n=======================================');

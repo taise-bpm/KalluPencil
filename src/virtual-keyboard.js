@@ -498,11 +498,13 @@ export class VirtualKeyboard {
    */
   bindTouchAndClick(element, handler) {
     let touched = false;
+    let touchResetTimer = null;
 
     element.addEventListener(
       'touchstart',
       (e) => {
         touched = true;
+        clearTimeout(touchResetTimer);
         element.classList.add('pressed');
         handler();
         e.preventDefault();
@@ -514,6 +516,7 @@ export class VirtualKeyboard {
       'touchend',
       (e) => {
         element.classList.remove('pressed');
+        touchResetTimer = setTimeout(() => { touched = false; }, 500);
         e.preventDefault();
       },
       { passive: false }
@@ -541,7 +544,7 @@ export class VirtualKeyboard {
   setupPhysicalKeyboardListeners() {
     window.addEventListener('keydown', (e) => {
       // If typing in another input element, skip
-      if (e.target !== this.editor.textarea && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+      if (e.target !== this.editor.textarea && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
         return;
       }
 

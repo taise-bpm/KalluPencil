@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description"
+    content="About കല്ലുപെൻസിൽ (Kallu Pencil) — a free, open-source Malayalam InScript typing suite built by Taise (taise.in) using Google Gemini Antigravity AI Editor." />
+  <meta name="keywords"
+    content="Kallu Pencil about, കല്ലുപെൻസിൽ, Taise, taise.in, Malayalam typing open source, InScript typing app developer, Google Gemini Antigravity, buy me a biriyani" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <link rel="canonical" href="https://kallupencil.taise.in/about.html" />
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="About &amp; Developer Info | കല്ലുപെൻസിൽ (Kallu Pencil)" />
+  <meta property="og:description"
+    content="Learn how Kallu Pencil was built with Google Gemini Antigravity AI Editor, view its open-source code on GitHub, and connect with developer Taise (taise.in)." />
+  <meta property="og:url" content="https://kallupencil.taise.in/about.html" />
+  <meta property="og:site_name" content="കല്ലുപെൻസിൽ (Kallu Pencil)" />
+  <meta property="og:image" content="https://kallupencil.taise.in/icon.svg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="About | കല്ലുപെൻസിൽ (Kallu Pencil)" />
+  <meta name="twitter:description"
+    content="Free, open-source Malayalam InScript typing suite created by Taise (taise.in)." />
+  <meta name="twitter:image" content="https://kallupencil.taise.in/icon.svg" />
+
+  <!-- Structured Data: AboutPage & Person -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "name": "About കല്ലുപെൻസിൽ (Kallu Pencil)",
+    "url": "https://kallupencil.taise.in/about.html",
+    "description": "Developer story, architecture details, open-source repository, and support information for Kallu Pencil.",
+    "mainEntity": {
+      "@type": "Person",
+      "name": "Taise",
+      "url": "https://taise.in",
+      "jobTitle": "Full-Stack Developer",
+      "sameAs": [
+        "https://taise.in",
+        "https://github.com/taise-bpm",
+        "https://buymeacoffee.com/taise"
+      ]
+    }
+  }
+  </script>
+
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>About &amp; Developer Info | കല്ലുപെൻസിൽ (Kallu Pencil)</title>
+
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/about.css" />
+  <link rel="stylesheet" href="css/ui.css" />
+</head>
+
+<body class="about-app-body">
+  <!-- Unified Global Navigation Bar -->
+  <header class="kp-navbar-wrap">
+    <nav class="kp-navbar" aria-label="Primary Navigation">
+      <a href="index.html" class="kp-brand" title="കല്ലുപെൻസിൽ Home">
+        <span class="kp-brand-logo"><img src="icon.svg" alt="കല്ലുപെൻസിൽ Logo" width="34" height="34" /></span>
+        <span class="kp-brand-text">
+          <span class="kp-brand-ml">കല്ലുപെൻസിൽ</span>
+          <span class="kp-brand-en">Kallu Pencil</span>
+        </span>
+      </a>
+
+      <div class="kp-nav-links" role="navigation">
+        <a href="index.html" class="kp-nav-link"><span class="kp-nav-icon">🏠</span><span>Home</span></a>
+        <a href="speedtest.html" class="kp-nav-link"><span class="kp-nav-icon">⚡</span><span>Typing Test</span></a>
+        <a href="tutor.html" class="kp-nav-link"><span class="kp-nav-icon">🎓</span><span>Learn InScript</span></a>
+        <a href="editor.html" class="kp-nav-link"><span class="kp-nav-icon">📝</span><span>Editor</span></a>
+        <a href="about.html" class="kp-nav-link active" aria-current="page"><span class="kp-nav-icon">ℹ️</span><span>About</span></a>
+      </div>
+
+      <div class="kp-nav-right">
+        <button type="button" id="themeToggleBtn" class="kp-theme-btn" title="Switch Theme" aria-label="Switch Theme">☀️</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="about-standalone-app">
+
+    <!-- Hero Banner -->
+    <section class="info-card about-hero" aria-label="About Kallu Pencil">
+      <div class="hero-logo-box">
+        <img src="icon.svg" alt="Kallu Pencil App Icon" width="96" height="96" />
+      </div>
+      <div class="hero-content">
+        <span class="hero-pill">Open Source • Free Forever • Offline-Ready</span>
+        <h2 class="hero-title">കല്ലുപെൻസിൽ (Kallu Pencil)</h2>
+        <p class="hero-desc">
+          A fast, modern, and mobile-friendly Malayalam InScript typing suite crafted to make writing, learning, and
+          mastering Malayalam Unicode effortless across phones, tablets, and desktops — with zero ads, zero tracking,
+          and full offline support.
+        </p>
+        <div class="hero-actions">
+          <a href="editor.html" class="btn btn-primary btn-link">
+            <span>🚀 Open Editor</span>
+          </a>
+          <a href="https://github.com/taise-bpm/KalluPencil" target="_blank" rel="noopener noreferrer"
+            class="btn btn-github btn-link">
+            <span>⭐ Source Code on GitHub</span>
+          </a>
+          <a href="https://buymeacoffee.com/taise" target="_blank" rel="noopener noreferrer"
+            class="btn btn-support-sm btn-link">
+            <span>🍛 Buy me a Biriyani</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About the Application -->
+    <section class="info-card" aria-labelledby="featuresHeading">
+      <h2 class="section-heading" id="featuresHeading">✨ About the Application</h2>
+      <p class="section-subtitle">
+        Designed from the ground up to fix the common frustrations of Malayalam typing on the web.
+      </p>
+
+      <div class="features-grid">
+        <article class="feature-item">
+          <div class="feature-icon">📱</div>
+          <h3>Adaptive Touch Keyboard</h3>
+          <p>
+            A full BIS InScript on-screen keyboard with dynamic Shift/Caps Lock, haptic feedback, and synthesized
+            typewriter sounds — preventing native mobile keyboards from blocking half the screen.
+          </p>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-icon">🔤</div>
+          <h3>True Malayalam Unicode Engine</h3>
+          <p>
+            Smart grapheme-aware Backspace powered by <code>Intl.Segmenter</code> eliminates orphan dotted circles,
+            while automatic normalization converts legacy sequences into modern atomic chillus (ൺ, ൻ, ർ, ൽ, ൾ, ൿ).
+          </p>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-icon">🎓</div>
+          <h3>InScript Master Tutor</h3>
+          <p>
+            A standalone guided course with 7 progressive levels, 20 lessons, dual-hand vector finger highlights,
+            step-by-step chillu guidance, star ratings, and local progress saving.
+          </p>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-icon">⚡</div>
+          <h3>Typing Speed Test</h3>
+          <p>
+            Timed 1–5 minute speed tests featuring authentic Malayalam passages, jumble words, custom text mode,
+            live Net WPM &amp; accuracy tracking, personal bests, and detailed mistake reviews.
+          </p>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-icon">🎙️</div>
+          <h3>Voice Typing &amp; Easy Export</h3>
+          <p>
+            Speak in Malayalam using Web Speech Recognition, switch OpenType fonts (Manjari, Noto Sans Malayalam,
+            Gayathri, Chilanka), and export cleanly as UTF-8 <code>.txt</code> or <code>.doc</code> files.
+          </p>
+        </article>
+
+        <article class="feature-item">
+          <div class="feature-icon">🔒</div>
+          <h3>Privacy-First &amp; Offline PWA</h3>
+          <p>
+            Zero accounts, zero external servers, and zero build barriers. Everything runs right in your browser,
+            installs as an app via PWA, and even works when opened directly via <code>file:///</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Developer Bio & Support -->
+    <div class="two-col-grid">
+      <!-- Developer -->
+      <section class="info-card" aria-labelledby="devHeading">
+        <div class="dev-header">
+          <div class="dev-avatar" aria-hidden="true">T</div>
+          <div>
+            <h2 class="dev-name" id="devHeading">Meet the Developer — Taise</h2>
+            <p class="dev-role">Full-Stack Developer • Founder of taise.in</p>
+          </div>
+        </div>
+
+        <div class="dev-badges">
+          <span class="dev-badge">💼 9+ Years Experience</span>
+          <span class="dev-badge">🌐 Full-Stack Engineering</span>
+          <span class="dev-badge">🔤 Script &amp; Language Enthusiast</span>
+        </div>
+
+        <p class="dev-copy">
+          Kallu Pencil is created by <strong>Taise</strong> (<a href="https://taise.in" target="_blank"
+            rel="noopener noreferrer" style="color: var(--text-accent); font-weight: 600;">taise.in</a>), a full-stack
+          developer with over <strong>9+ years of hands-on experience</strong> building reliable, user-friendly
+          software.
+        </p>
+        <p class="dev-copy muted">
+          I genuinely love exploring different alphabets, writing systems, and scripts across languages. Building clean,
+          accessible typing tools is my way of making language learning joyful for everyone. If you find this app
+          helpful, please share it with your family, friends, and loved ones!
+        </p>
+
+        <div class="dev-actions">
+          <button type="button" id="shareAppBtn" class="btn btn-primary">
+            <span>📤 Share Kallu Pencil</span>
+          </button>
+          <a href="https://taise.in" target="_blank" rel="noopener noreferrer" class="btn btn-link">
+            <span>🌐 Visit taise.in</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Support / Buy me a Biriyani -->
+      <section class="info-card support-card" aria-labelledby="supportHeading">
+        <div>
+          <div class="support-emoji" aria-hidden="true">🍛❤️</div>
+          <h2 class="section-heading" id="supportHeading">Support the Developer</h2>
+          <p class="support-copy">
+            Kallu Pencil is completely free and built with love. If this app saved you time or helped you learn
+            Malayalam typing, you can show your love and support development by buying me a Biriyani!
+          </p>
+        </div>
+
+        <div>
+          <div class="bmc-widget-wrap" id="bmcWidgetWrap">
+            <!-- Buy Me a Coffee Official Button Widget -->
+            <script type="text/javascript"
+              src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js"
+              data-name="bmc-button"
+              data-slug="taise"
+              data-color="#FF5F5F"
+              data-emoji=""
+              data-font="Comic"
+              data-text="Buy me a Biriyani"
+              data-outline-color="#000000"
+              data-font-color="#ffffff"
+              data-coffee-color="#FFDD00"></script>
+
+            <!-- Clean fallback button if offline or script blocked -->
+            <a href="https://buymeacoffee.com/taise" target="_blank" rel="noopener noreferrer"
+              class="bmc-fallback-btn" id="bmcFallbackBtn">
+              <span>🍛</span> <span>Buy me a Biriyani</span>
+            </a>
+          </div>
+
+          <div class="support-direct-link">
+            Direct support link:
+            <a href="https://buymeacoffee.com/taise" target="_blank" rel="noopener noreferrer">
+              https://buymeacoffee.com/taise
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- How It Was Built & Source Code -->
+    <section class="info-card source-card" aria-labelledby="builtHeading">
+      <div>
+        <h2 class="section-heading" id="builtHeading">🤖 How This App Was Built &amp; Source Code</h2>
+        <p class="section-subtitle" style="margin-bottom: 12px;">
+          This application was built completely using the <strong>Google Gemini Antigravity AI Editor</strong> — crafted
+          with pure HTML5, CSS3, and vanilla JavaScript so it stays ultra-fast, transparent, and easy to run anywhere
+          without heavy frameworks or build steps.
+        </p>
+        <div class="build-badges">
+          <span class="tech-chip ai-chip">✨ Google Gemini Antigravity AI Editor</span>
+          <span class="tech-chip">HTML5 + CSS3</span>
+          <span class="tech-chip">Vanilla JavaScript</span>
+          <span class="tech-chip">Intl.Segmenter Unicode</span>
+          <span class="tech-chip">Web Audio &amp; Speech API</span>
+          <span class="tech-chip">PWA / Offline Ready</span>
+        </div>
+      </div>
+
+      <div class="clone-box">
+        <code id="cloneCommand">git clone https://github.com/taise-bpm/KalluPencil.git</code>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="copyCloneBtn" class="btn">
+            <span>📋 Copy Command</span>
+          </button>
+          <a href="https://github.com/taise-bpm/KalluPencil" target="_blank" rel="noopener noreferrer"
+            class="btn btn-github btn-link">
+            <span>💻 View Repository</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom App Development Services CTA -->
+    <section class="info-card services-card" aria-labelledby="servicesHeading">
+      <h2 class="section-heading" id="servicesHeading">🚀 Need an App for Your Organization or Institute?</h2>
+      <p class="section-subtitle" style="margin-bottom: 10px;">
+        Whether you run an educational institute, startup, community project, or business — I can help turn your idea
+        into a real, polished application quickly and reliably.
+      </p>
+
+      <div class="services-points">
+        <div class="service-point">
+          <strong>⚡ Rapid AI-Accelerated Delivery</strong>
+          <span>Fast turnaround powered by modern AI workflows and engineering discipline.</span>
+        </div>
+        <div class="service-point">
+          <strong>💡 No AI Subscriptions Needed</strong>
+          <span>You don't need to pay for multiple AI tools yourself — bring your idea, and I handle the build.</span>
+        </div>
+        <div class="service-point">
+          <strong>🛡️ 9+ Years of Real Experience</strong>
+          <span>Production-ready full-stack quality, clean code, and dependable ongoing support.</span>
+        </div>
+      </div>
+
+      <div class="services-cta-row">
+        <a href="https://taise.in" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-link">
+          <span>📩 Contact Me at taise.in</span>
+        </a>
+        <span style="font-size: 0.9rem; color: var(--text-muted);">
+          Let's bring your ideas to life!
+        </span>
+      </div>
+    </section>
+
+    <!-- Other Similar Applications (JSON-driven) -->
+    <section class="info-card" aria-labelledby="otherAppsHeading">
+      <h2 class="section-heading" id="otherAppsHeading">🌍 Other Similar Applications You May Love</h2>
+      <p class="section-subtitle">
+        Explore more language and script tools created with the same passion for alphabets and learning.
+      </p>
+
+      <div class="other-apps-grid" id="otherAppsGrid">
+        <!-- Dynamically populated from data/other-apps.json -->
+      </div>
+
+      <p class="apps-json-note">
+        Maintained via <code>data/other-apps.json</code> — add new apps anytime in one place.
+      </p>
+    </section>
+
+    <!-- Footer Sign-off -->
+    <footer class="about-footer">
+      <p class="signoff">Thanks for reading this support section — and thank you for using Kallu Pencil! 🙏<br />— Taise</p>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="speedtest.html">Typing Test</a>
+        <a href="tutor.html">Learn InScript</a>
+        <a href="editor.html">Editor</a>
+        <a href="https://github.com/taise-bpm/KalluPencil" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://taise.in" target="_blank" rel="noopener noreferrer">taise.in</a>
+        <a href="https://buymeacoffee.com/taise" target="_blank" rel="noopener noreferrer">Buy me a Biriyani</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="about-toast" id="aboutToast" role="alert" aria-live="polite"></div>
+
+  <!-- Zero-CORS Standalone About Page Script -->
+  <script src="src/about-app.js"></script>
+</body>
+
+</html>

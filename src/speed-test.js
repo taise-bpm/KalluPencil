@@ -78,8 +78,8 @@ function isMalayalamWordMatch(a, b) {
   const aTrim = a.trim();
   const bTrim = b.trim();
   if (aTrim === bTrim) return true;
-  const aNorm = aTrim.normalize('NFC');
-  const bNorm = bTrim.normalize('NFC');
+  const aNorm = aTrim.normalize('NFC').replace(/\u0D4C/g, '\u0D57');
+  const bNorm = bTrim.normalize('NFC').replace(/\u0D4C/g, '\u0D57');
   if (aNorm === bNorm) return true;
   if (normalizeMalayalamForSpeedTest(aNorm) === normalizeMalayalamForSpeedTest(bNorm)) return true;
   if (toDecomposedForSpeedTest(aNorm) === toDecomposedForSpeedTest(bNorm)) return true;
@@ -121,6 +121,10 @@ export class SpeedTestSession {
   }
 
   start(onTick, onFinish) {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
     this.isActive = true;
     this.isCompleted = false;
     this.remainingSeconds = this.durationSeconds;
@@ -129,15 +133,19 @@ export class SpeedTestSession {
 
     this.timerInterval = setInterval(() => {
       this.remainingSeconds--;
-      if (this.onTick) this.onTick(this.remainingSeconds, this.getMetrics());
 
       if (this.remainingSeconds <= 0) {
+        this.remainingSeconds = 0;
         this.finish();
+        return;
       }
+
+      if (this.onTick) this.onTick(this.remainingSeconds, this.getMetrics());
     }, 1000);
   }
 
   finish() {
+    if (this.isCompleted) return;
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
       this.timerInterval = null;
@@ -148,10 +156,15 @@ export class SpeedTestSession {
     // Check last word if typed
     if (this.currentInput.trim()) {
       this.submitWord(this.currentInput.trim());
+      this.currentInput = '';
     }
 
+    const metrics = this.getMetrics();
+    if (this.onTick) {
+      this.onTick(this.remainingSeconds, metrics);
+    }
     if (this.onFinish) {
-      this.onFinish(this.getMetrics());
+      this.onFinish(metrics);
     }
   }
 

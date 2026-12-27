@@ -299,6 +299,10 @@
     }
 
     start(onTick, onFinish) {
+      if (this.timerInterval) {
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+      }
       this.isActive = true;
       this.isCompleted = false;
       this.isPaused = false;
@@ -310,11 +314,14 @@
         if (this.isPaused) return;
 
         this.remainingSeconds--;
-        if (this.onTick) this.onTick(this.remainingSeconds, this.getMetrics());
 
         if (this.remainingSeconds <= 0) {
+          this.remainingSeconds = 0;
           this.finish();
+          return;
         }
+
+        if (this.onTick) this.onTick(this.remainingSeconds, this.getMetrics());
       }, 1000);
     }
 
@@ -356,6 +363,7 @@
     }
 
     finish() {
+      if (this.isCompleted) return;
       if (this.timerInterval) {
         clearInterval(this.timerInterval);
         this.timerInterval = null;
@@ -370,6 +378,7 @@
       }
 
       const metrics = this.getMetrics();
+      if (this.onTick) this.onTick(this.remainingSeconds, metrics);
       if (this.onFinish) this.onFinish(metrics);
       return metrics;
     }
@@ -427,11 +436,21 @@
     }
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   // 4. Standalone Speed Test App Controller
   class SpeedTestApp {
     constructor() {
       this.durationMinutes = 1;
       this.testMode = 'standard'; // 'standard', 'jumble', 'custom'
+      this.previousMode = 'standard';
       this.customText = '';
       this.inputMethod = 'inscript'; // 'inscript', 'native'
       this.session = null;
@@ -554,18 +573,19 @@
     }
 
     initTheme() {
-      const savedTheme = localStorage.getItem('ml_speedtest_theme') || localStorage.getItem('ml_theme') || 'dark';
+      const savedTheme = localStorage.getItem('ml_theme') || localStorage.getItem('ml_speedtest_theme') || 'dark';
       this.applyTheme(savedTheme);
     }
 
     applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('ml_speedtest_theme', theme);
+      localStorage.setItem('ml_theme', theme);
       if (this.themeToggleBtn) {
         const isDark = theme === 'dark';
-        this.themeToggleBtn.innerHTML = isDark
-          ? '<span class="icon">☀️</span> <span>ലൈറ്റ് മോഡ്</span>'
-          : '<span class="icon">🌙</span> <span>ഡാർക്ക് മോഡ്</span>';
+        this.themeToggleBtn.textContent = isDark ? '☀️' : '🌙';
+        this.themeToggleBtn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+        this.themeToggleBtn.setAttribute('aria-label', this.themeToggleBtn.title);
       }
     }
 
@@ -644,7 +664,7 @@
       if (this.cancelCustomTextBtn) {
         this.cancelCustomTextBtn.addEventListener('click', () => {
           if (this.customTextDrawer) this.customTextDrawer.classList.add('hidden');
-          this.setMode('standard');
+          this.setMode(this.previousMode || 'standard');
         });
       }
 
@@ -686,7 +706,9 @@
 
       if (this.resultsModal) {
         this.resultsModal.addEventListener('click', (e) => {
-          if (e.target === this.resultsModal) this.closeResultsModal();
+          if (e.target === this.resultsModal || e.target.classList.contains('modal-backdrop')) {
+            this.closeResultsModal();
+          }
         });
       }
 
@@ -715,6 +737,9 @@
     }
 
     setMode(mode) {
+      if (mode !== 'custom') {
+        this.previousMode = mode;
+      }
       this.testMode = mode;
       this.syncConfigDropdowns();
 
@@ -848,7 +873,7 @@
     }
 
     onFinish(finalMetrics) {
-      this.updateHud(0, finalMetrics);
+      this.updateHud(finalMetrics.remainingSeconds, finalMetrics);
       if (this.testInputField) {
         this.testInputField.disabled = true;
         this.testInputField.value = '';
@@ -888,18 +913,19 @@
       const results = this.session.results;
 
       const html = words.map((w, idx) => {
+        const safeW = escapeHtml(w);
         if (idx < curIndex) {
           const res = results[idx];
           if (res && res.isCorrect) {
-            return `<span class="test-word correct" data-word-idx="${idx}">${w}</span>`;
+            return `<span class="test-word correct" data-word-idx="${idx}">${safeW}</span>`;
           } else {
-            const typedVal = res && res.typed ? res.typed : '(ശൂന്യം)';
-            return `<span class="test-word incorrect" data-word-idx="${idx}" data-target="${w}" data-typed="${typedVal}" title="🎯 ശരി: ${w}&#10;⌨️ നിങ്ങൾ ടൈപ്പ് ചെയ്തത്: ${typedVal}">${w}</span>`;
+            const safeTyped = escapeHtml(res && res.typed ? res.typed : '(ശൂന്യം)');
+            return `<span class="test-word incorrect" data-word-idx="${idx}" data-target="${safeW}" data-typed="${safeTyped}" title="🎯 ശരി: ${safeW}&#10;⌨️ നിങ്ങൾ ടൈപ്പ് ചെയ്തത്: ${safeTyped}">${safeW}</span>`;
           }
         } else if (idx === curIndex) {
-          return `<span class="test-word active" data-word-idx="${idx}">${w}</span>`;
+          return `<span class="test-word active" data-word-idx="${idx}">${safeW}</span>`;
         } else {
-          return `<span class="test-word future" data-word-idx="${idx}">${w}</span>`;
+          return `<span class="test-word future" data-word-idx="${idx}">${safeW}</span>`;
         }
       }).join(' ');
 
@@ -955,7 +981,7 @@
       }
     }
 
-    handleInputChange() {
+    handleInputChange(suppressAudio = false) {
       if (!this.session || !this.testInputField) return;
 
       const val = this.testInputField.value;
@@ -967,7 +993,9 @@
       }
 
       this.session.currentInput = val;
-      this.audio.playKeyClick(false);
+      if (!suppressAudio) {
+        this.audio.playKeyClick(false);
+      }
 
       // Prefix error detection using smart Malayalam Unicode chillu & ligature matcher
       const curIndex = this.session.currentWordIndex;
@@ -1005,7 +1033,7 @@
       const newCursor = before.length + char.length;
       el.selectionStart = el.selectionEnd = newCursor;
 
-      this.handleInputChange();
+      this.handleInputChange(true);
     }
 
     submitCurrentWord() {
@@ -1047,7 +1075,16 @@
       if (this.statCorrectWords) this.statCorrectWords.textContent = metrics.correctWords;
       if (this.statIncorrectWords) this.statIncorrectWords.textContent = metrics.incorrectWords;
       if (this.statTotalChars) this.statTotalChars.textContent = metrics.totalChars;
-      if (this.statDuration) this.statDuration.textContent = `${this.durationMinutes} മിനിറ്റ്`;
+      if (this.statDuration) {
+        const completedFull = this.session && metrics.elapsedSeconds >= this.session.durationSeconds;
+        if (completedFull || !this.session) {
+          this.statDuration.textContent = `${this.durationMinutes} മിനിറ്റ്`;
+        } else {
+          const eMins = Math.floor(metrics.elapsedSeconds / 60);
+          const eSecs = metrics.elapsedSeconds % 60;
+          this.statDuration.textContent = `${String(eMins).padStart(2, '0')}:${String(eSecs).padStart(2, '0')} / ${this.durationMinutes} മിനിറ്റ് (നേരത്തെ നിർത്തി)`;
+        }
+      }
 
       // Mistakes Review
       const mistakes = this.session && this.session.results
@@ -1081,12 +1118,12 @@
                   <div class="mistake-pair">
                     <div class="mistake-part target-part">
                       <span class="tag-lbl">ശരി:</span>
-                      <strong class="tag-val">${tgt}</strong>
+                      <strong class="tag-val">${escapeHtml(tgt)}</strong>
                     </div>
                     <span style="color: var(--text-muted); font-size: 0.8rem;">➔</span>
                     <div class="mistake-part typed-part">
                       <span class="tag-lbl">നിങ്ങൾ ടൈപ്പ് ചെയ്തത്:</span>
-                      <span class="tag-val">${typ}</span>
+                      <span class="tag-val">${escapeHtml(typ)}</span>
                     </div>
                   </div>
                   <span class="mistake-reason-pill">${reason}</span>
@@ -1139,12 +1176,13 @@
       const now = new Date();
       const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-      // Check Best
+      // Only update the duration bucket's personal best when the full test duration completed
       const durKey = String(this.durationMinutes);
       const priorBest = this.bestScores[durKey] || 0;
+      const completedFull = this.session && metrics.elapsedSeconds >= this.session.durationSeconds;
       let isNewRecord = false;
 
-      if (metrics.netWpm > priorBest) {
+      if (completedFull && metrics.netWpm > priorBest) {
         this.bestScores[durKey] = metrics.netWpm;
         this.saveBestScores(this.bestScores);
         isNewRecord = true;

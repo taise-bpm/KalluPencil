@@ -383,7 +383,8 @@
         case '\u0D48': return '\u0D10';
         case '\u0D4A': return '\u0D12';
         case '\u0D4B': return '\u0D13';
-        case '\u0D4C': return '\u0D14';
+        case '\u0D4C':
+        case '\u0D57': return '\u0D14';
         default: return char;
       }
     }
@@ -469,7 +470,7 @@
     checkAndNormalize() {
       if (!this.autoNormalizeChillus) return;
       const val = this.textarea.value;
-      const normalized = val
+      const normalizeText = (s) => s
         .replace(/\u0D23\u0D4D\u200D/g, '\u0D7A')
         .replace(/\u0D28\u0D4D\u200D/g, '\u0D7B')
         .replace(/\u0D30\u0D4D\u200D/g, '\u0D7C')
@@ -478,10 +479,15 @@
         .replace(/\u0D15\u0D4D\u200D/g, '\u0D7F')
         .replace(/\u0D4D\u0D4D+/g, '\u0D4D');
 
+      const start = this.textarea.selectionStart;
+      const end = this.textarea.selectionEnd;
+      const normalized = normalizeText(val);
+
       if (normalized !== val) {
-        const cur = this.textarea.selectionStart;
+        const newStart = normalizeText(val.slice(0, start)).length;
+        const newEnd = start === end ? newStart : normalizeText(val.slice(0, end)).length;
         this.textarea.value = normalized;
-        this.setSelection(cur, cur);
+        this.setSelection(newStart, newEnd);
       }
     }
 
@@ -1029,11 +1035,13 @@
 
     bindTouchAndClick(element, handler) {
       let touched = false;
+      let touchResetTimer = null;
 
       element.addEventListener(
         'touchstart',
         (e) => {
           touched = true;
+          clearTimeout(touchResetTimer);
           element.classList.add('pressed');
           handler();
           e.preventDefault();
@@ -1045,6 +1053,7 @@
         'touchend',
         (e) => {
           element.classList.remove('pressed');
+          touchResetTimer = setTimeout(() => { touched = false; }, 500);
           e.preventDefault();
         },
         { passive: false }
@@ -1079,23 +1088,25 @@
             }
             e.target.blur();
           }
-        } else if (!isSpeedInput && e.target !== this.editor.textarea && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+        } else if (!isSpeedInput && e.target !== this.editor.textarea && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
           return;
         }
 
         if (e.ctrlKey || e.metaKey || e.altKey) {
-          if (e.ctrlKey && e.key.toLowerCase() === 'z') {
-            e.preventDefault();
-            if (e.shiftKey) {
+          if (e.target === this.editor.textarea) {
+            if (e.ctrlKey && e.key.toLowerCase() === 'z') {
+              e.preventDefault();
+              if (e.shiftKey) {
+                this.editor.redo();
+              } else {
+                this.editor.undo();
+              }
+              feedback.feedback(true);
+            } else if (e.ctrlKey && e.key.toLowerCase() === 'y') {
+              e.preventDefault();
               this.editor.redo();
-            } else {
-              this.editor.undo();
+              feedback.feedback(true);
             }
-            feedback.feedback(true);
-          } else if (e.ctrlKey && e.key.toLowerCase() === 'y') {
-            e.preventDefault();
-            this.editor.redo();
-            feedback.feedback(true);
           }
           return;
         }
@@ -1132,7 +1143,7 @@
           e.preventDefault();
           this.smartBackspace();
           feedback.feedback(true);
-        } else if (code === 'Space' && allowPhysical) {
+        } else if (code === 'Space' && allowPhysical && !isSpeedInput) {
           e.preventDefault();
           this.insertText(' ');
           feedback.feedback(false);
@@ -1232,8 +1243,8 @@
     const aTrim = a.trim();
     const bTrim = b.trim();
     if (aTrim === bTrim) return true;
-    const aNorm = aTrim.normalize('NFC');
-    const bNorm = bTrim.normalize('NFC');
+    const aNorm = aTrim.normalize('NFC').replace(/\u0D4C/g, '\u0D57');
+    const bNorm = bTrim.normalize('NFC').replace(/\u0D4C/g, '\u0D57');
     if (aNorm === bNorm) return true;
     if (normalizeMalayalamForSpeedTest(aNorm) === normalizeMalayalamForSpeedTest(bNorm)) return true;
     if (toDecomposedForSpeedTest(aNorm) === toDecomposedForSpeedTest(bNorm)) return true;
@@ -1267,6 +1278,10 @@
     }
 
     start(onTick, onFinish) {
+      if (this.timerInterval) {
+        clearInterval(this.timerInterval);
+        this.timerInterval = null;
+      }
       this.isActive = true;
       this.isCompleted = false;
       this.remainingSeconds = this.durationSeconds;
@@ -1275,15 +1290,19 @@
 
       this.timerInterval = setInterval(() => {
         this.remainingSeconds--;
-        if (this.onTick) this.onTick(this.remainingSeconds, this.getMetrics());
 
         if (this.remainingSeconds <= 0) {
+          this.remainingSeconds = 0;
           this.finish();
+          return;
         }
+
+        if (this.onTick) this.onTick(this.remainingSeconds, this.getMetrics());
       }, 1000);
     }
 
     finish() {
+      if (this.isCompleted) return;
       if (this.timerInterval) {
         clearInterval(this.timerInterval);
         this.timerInterval = null;
@@ -1293,10 +1312,15 @@
 
       if (this.currentInput.trim()) {
         this.submitWord(this.currentInput.trim());
+        this.currentInput = '';
       }
 
+      const metrics = this.getMetrics();
+      if (this.onTick) {
+        this.onTick(this.remainingSeconds, metrics);
+      }
       if (this.onFinish) {
-        this.onFinish(this.getMetrics());
+        this.onFinish(metrics);
       }
     }
 
@@ -1820,6 +1844,7 @@
       this.correctCount = 0;
       this.errorCount = 0;
       this.startTime = null;
+      this.firstKeyTime = null;
       this.endTime = null;
       this.isActive = false;
     }
@@ -1918,6 +1943,9 @@
       if (!this.isActive) {
         this.start();
       }
+      if (!this.firstKeyTime) {
+        this.firstKeyTime = Date.now();
+      }
 
       const expected = this.getCurrentChar();
       if (!expected) return { finished: true };
@@ -1993,17 +2021,21 @@
       }
       if (this.currentIndex > 0) {
         this.currentIndex--;
+        if (this.correctCount > 0) this.correctCount--;
         this.chilluSubStep = 0;
         this.notify();
       }
     }
 
     getMetrics() {
-      const elapsedMinutes = (Math.max(Date.now(), this.endTime || Date.now()) - (this.startTime || Date.now())) / 60000;
+      const startTs = this.firstKeyTime || this.startTime || Date.now();
+      const endTs = this.endTime || Date.now();
+      const elapsedMs = Math.max(0, endTs - startTs);
       const totalTyped = this.correctCount + this.errorCount;
       const accuracy = totalTyped > 0 ? Math.round((this.correctCount / totalTyped) * 100) : 100;
       const wordsTyped = this.correctCount / 4;
-      const wpm = elapsedMinutes > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
+      const elapsedMinutes = Math.max(elapsedMs / 60000, 1 / 60);
+      const wpm = this.correctCount > 0 && elapsedMs > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
       const progress = this.targetText.length > 0 ? Math.round((this.currentIndex / this.targetText.length) * 100) : 0;
 
       let stars = 1;
@@ -2039,12 +2071,20 @@
         const data = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
         const existing = data[stageId] || { stars: 0, wpm: 0, accuracy: 0 };
 
-        data[stageId] = {
-          stars: Math.max(existing.stars, metrics.stars),
-          wpm: Math.max(existing.wpm, metrics.wpm),
-          accuracy: Math.max(existing.accuracy, metrics.accuracy),
-          completedAt: new Date().toISOString()
-        };
+        // Keep best cohesive run (stars -> wpm -> accuracy)
+        const isBetter =
+          metrics.stars > existing.stars ||
+          (metrics.stars === existing.stars && metrics.wpm > existing.wpm) ||
+          (metrics.stars === existing.stars && metrics.wpm === existing.wpm && metrics.accuracy > existing.accuracy);
+
+        if (isBetter) {
+          data[stageId] = {
+            stars: metrics.stars,
+            wpm: metrics.wpm,
+            accuracy: metrics.accuracy,
+            completedAt: new Date().toISOString()
+          };
+        }
 
         localStorage.setItem(this.storageKey, JSON.stringify(data));
       } catch {}
@@ -2089,18 +2129,6 @@
       this.tutorCompletionCard = document.getElementById('tutorCompletionCard');
       this.tutorEngine = null;
       this.fingerColorsEnabled = true;
-
-      // Speed Test elements
-      this.speedTestModal = document.getElementById('speedTestModal');
-      this.speedTestInput = document.getElementById('speedTestInput');
-      this.speedWordsContainer = document.getElementById('speedWordsContainer');
-      this.speedTimerEl = document.getElementById('speedTestTimer');
-      this.speedResultsCard = document.getElementById('speedTestResultsCard');
-      this.speedActiveArea = document.getElementById('speedTestActiveArea');
-      this.speedConfigRow = document.getElementById('speedTestConfigRow');
-      this.speedTestDuration = 1; // 1, 2, 3, 4, 5 mins
-      this.speedSession = null;
-      this.lastSpeedMetrics = null;
 
       this.storage = {
         get: (k, def = null) => {
@@ -2535,6 +2563,7 @@
       switch (mode) {
         case 'touch': return 'ഓൺ-സ്ക്രീൻ ടച്ച് കീബോർഡ് (Mobile / Tab)';
         case 'physical': return 'കമ്പ്യൂട്ടർ / ഫിസിക്കൽ കീബോർഡ് (Desktop)';
+        case 'manglish': return 'മംഗ്ലീഷ് (Phonetic / Mozhi)';
         case 'system': return 'സിസ്റ്റം കീബോർഡ് (Gboard / Native)';
         default: return mode;
       }
@@ -2547,9 +2576,10 @@
 
       const themeBtn = document.getElementById('themeToggleBtn');
       if (themeBtn) {
-        themeBtn.innerHTML = theme === 'dark'
-          ? '<span class="icon">☀️</span> <span>ലൈറ്റ് മോഡ്</span>'
-          : '<span class="icon">🌙</span> <span>ഡാർക്ക് മോഡ്</span>';
+        const isDark = theme === 'dark';
+        themeBtn.textContent = isDark ? '☀️' : '🌙';
+        themeBtn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+        themeBtn.setAttribute('aria-label', themeBtn.title);
       }
     }
 
@@ -2603,8 +2633,20 @@
     }
 
     fallbackCopy(text) {
-      this.editorEl.select();
-      document.execCommand('copy');
+      if (text && text !== this.editorEl.value) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } else {
+        this.editorEl.select();
+        document.execCommand('copy');
+      }
       this.showToast('ടെക്സ്റ്റ് കോപ്പി ചെയ്തു (Copied)');
       feedback.feedback(true);
     }
@@ -2643,6 +2685,12 @@
         return;
       }
 
+      const escapedText = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br/>');
+
       const htmlContent = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head>
@@ -2659,7 +2707,7 @@
           </style>
         </head>
         <body>
-          <p>${text.replace(/\n/g, '<br/>')}</p>
+          <p>${escapedText}</p>
         </body>
         </html>
       `;
@@ -3024,237 +3072,28 @@
       if (char === ' ') {
         this.submitCurrentSpeedWord();
       } else {
-        this.speedTestInput.value += char;
-        this.speedSession.currentInput = this.speedTestInput.value;
-      }
-    }
+        const el = this.speedTestInput;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? el.value.length;
+        let before = el.value.slice(0, start);
+        const after = el.value.slice(end);
+        let toInsert = char;
 
-    handleSpeedBackspace() {
-      if (!this.speedTestInput) return;
-      const val = this.speedTestInput.value;
-      if (val.length > 0) {
-        let newLen = val.length - 1;
-        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-          try {
-            const seg = new Intl.Segmenter('ml', { granularity: 'grapheme' });
-            const segments = Array.from(seg.segment(val));
-            if (segments.length > 0) {
-              const last = segments[segments.length - 1];
-              newLen = last.index;
-            }
-          } catch {}
-        }
-        this.speedTestInput.value = val.slice(0, newLen);
-        if (this.speedSession) this.speedSession.currentInput = this.speedTestInput.value;
-      }
-    }
-
-    submitCurrentSpeedWord() {
-      if (!this.speedSession || !this.speedTestInput) return;
-      const typed = this.speedTestInput.value.trim();
-      if (!typed) return;
-
-      this.speedSession.submitWord(typed);
-      this.speedTestInput.value = '';
-      this.renderSpeedWords();
-      const metrics = this.speedSession.getMetrics();
-      this.updateLiveSpeedMetrics(metrics);
-      feedback.feedback(false);
-    }
-
-    renderSpeedWords() {
-      if (!this.speedWordsContainer || !this.speedSession) return;
-      const words = this.speedSession.words;
-      const currentIndex = this.speedSession.currentWordIndex;
-      const results = this.speedSession.wordResults;
-
-      const html = words.map((w, idx) => {
-        let cls = 'speed-word';
-        if (idx === currentIndex) {
-          cls += ' active';
-        } else if (idx < currentIndex) {
-          const res = results[idx];
-          if (res && res.correct) {
-            cls += ' correct';
-          } else {
-            cls += ' incorrect';
+        // Auto-normalize legacy chillu sequence (consonant + virama + ZWJ) to atomic chillu
+        if (toInsert === '\u200D' && before.endsWith('\u0D4D')) {
+          const baseBeforeVirama = before.slice(0, -1);
+          const lastConsonant = baseBeforeVirama.slice(-1);
+          const atomicChillu = this.editor ? this.editor.getAtomicChillu(lastConsonant) : null;
+          if (atomicChillu) {
+            before = baseBeforeVirama.slice(0, -1) + atomicChillu;
+            toInsert = '';
           }
         }
-        return `<span class="${cls}" data-idx="${idx}">${w}</span>`;
-      }).join(' ');
 
-      this.speedWordsContainer.innerHTML = html;
-
-      const activeWordEl = this.speedWordsContainer.querySelector('.speed-word.active');
-      if (activeWordEl) {
-        activeWordEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-
-    updateLiveSpeedTimer(seconds) {
-      if (!this.speedTimerEl) return;
-      const mins = Math.floor(seconds / 60);
-      const secs = seconds % 60;
-      const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-      this.speedTimerEl.textContent = formatted;
-
-      if (seconds <= 10) {
-        this.speedTimerEl.classList.add('warning');
-      } else {
-        this.speedTimerEl.classList.remove('warning');
-      }
-    }
-
-    updateLiveSpeedMetrics(metrics) {
-      const netWpmEl = document.getElementById('liveNetWpm');
-      const accuracyEl = document.getElementById('liveAccuracy');
-      const correctWordsEl = document.getElementById('liveCorrectWords');
-
-      if (netWpmEl) netWpmEl.textContent = metrics.netWpm;
-      if (accuracyEl) accuracyEl.textContent = `${metrics.accuracy}%`;
-      if (correctWordsEl) correctWordsEl.textContent = metrics.correctWords;
-    }
-
-    resetLiveSpeedMetrics() {
-      this.updateLiveSpeedMetrics({ netWpm: 0, accuracy: 100, correctWords: 0 });
-    }
-
-    showSpeedResults(metrics) {
-      this.lastSpeedMetrics = metrics;
-
-      if (this.speedActiveArea) this.speedActiveArea.classList.add('hidden');
-      if (this.speedConfigRow) this.speedConfigRow.classList.add('hidden');
-      if (this.speedTestResultsCard) this.speedTestResultsCard.classList.remove('hidden');
-
-      const rankBadge = document.getElementById('resultRankBadge');
-      const rankTitle = document.getElementById('resultRankTitle');
-      const resultNetWpm = document.getElementById('resultNetWpm');
-      const resultAccuracy = document.getElementById('resultAccuracy');
-      const resultGrossWpm = document.getElementById('resultGrossWpm');
-      const resultCorrectWords = document.getElementById('resultCorrectWords');
-      const resultIncorrectWords = document.getElementById('resultIncorrectWords');
-      const resultTotalChars = document.getElementById('resultTotalChars');
-
-      if (rankBadge) rankBadge.textContent = metrics.badge;
-      if (rankTitle) rankTitle.textContent = metrics.rank;
-      if (resultNetWpm) resultNetWpm.textContent = metrics.netWpm;
-      if (resultAccuracy) resultAccuracy.textContent = `${metrics.accuracy}%`;
-      if (resultGrossWpm) resultGrossWpm.textContent = metrics.grossWpm;
-      if (resultCorrectWords) resultCorrectWords.textContent = metrics.correctWords;
-      if (resultIncorrectWords) resultIncorrectWords.textContent = metrics.incorrectWords;
-      if (resultTotalChars) resultTotalChars.textContent = metrics.totalChars;
-
-      feedback.feedback(true);
-      this.showToast(`ടെസ്റ്റ് പൂർത്തിയായി! നിങ്ങളുടെ വേഗത: ${metrics.netWpm} WPM`);
-    }
-
-    copySpeedResultCard() {
-      if (!this.lastSpeedMetrics) return;
-      const m = this.lastSpeedMetrics;
-      const text = `⚡ കല്ലുപെൻസിൽ (Kallu Pencil) ടൈപ്പിംഗ് സ്പീഡ് ടെസ്റ്റ് ⚡
------------------------------------------
-🏆 റാങ്ക്: ${m.badge} ${m.rank}
-⚡ നെറ്റ് സ്പീഡ്: ${m.netWpm} WPM
-🎯 കൃത്യത: ${m.accuracy}%
-⌨️ ഗ്രോസ് സ്പീഡ്: ${m.grossWpm} WPM
-✅ ശരിയായ വാക്കുകൾ: ${m.correctWords}
-❌ തെറ്റായ വാക്കുകൾ: ${m.incorrectWords}
-⏱️ സമയം: ${this.speedTestDuration} മിനിറ്റ്
------------------------------------------
-കല്ലുപെൻസിൽ (Kallu Pencil) വഴി പരീക്ഷിച്ച ഫലം`;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          this.showToast('സ്പീഡ് ടെസ്റ്റ് സ്കോർ കാർഡ് കോപ്പി ചെയ്തു! (Copied)');
-        });
-      } else {
-        this.fallbackCopy(text);
-      }
-    }
-
-    // ==========================================
-    // Speed Test Methods
-    // ==========================================
-    openSpeedTestModal() {
-      if (!this.speedTestModal) return;
-      this.speedTestModal.classList.remove('hidden');
-      this.prepareSpeedTest();
-    }
-
-    closeSpeedTestModal() {
-      if (!this.speedTestModal) return;
-      this.speedTestModal.classList.add('hidden');
-      if (this.speedSession) {
-        this.speedSession.stop();
-      }
-    }
-
-    isSpeedTestOpen() {
-      return this.speedTestModal && !this.speedTestModal.classList.contains('hidden');
-    }
-
-    prepareSpeedTest() {
-      if (this.speedSession) {
-        this.speedSession.stop();
-      }
-      this.speedSession = new SpeedTestSession(this.speedTestDuration);
-      this.lastSpeedMetrics = null;
-
-      if (this.speedTestResultsCard) this.speedTestResultsCard.classList.add('hidden');
-      if (this.speedActiveArea) this.speedActiveArea.classList.remove('hidden');
-      if (this.speedConfigRow) this.speedConfigRow.classList.remove('hidden');
-
-      const startBtn = document.getElementById('startSpeedTestBtn');
-      if (startBtn) startBtn.style.display = 'inline-flex';
-
-      if (this.speedTestInput) {
-        this.speedTestInput.value = '';
-        this.speedTestInput.disabled = true;
-        this.speedTestInput.placeholder = 'ടെസ്റ്റ് ആരംഭിക്കാൻ "ടെസ്റ്റ് ആരംഭിക്കുക" അമർത്തുക...';
-      }
-
-      this.renderSpeedWords();
-      this.updateLiveSpeedTimer(this.speedSession.durationSeconds);
-      this.resetLiveSpeedMetrics();
-    }
-
-    startSpeedTest() {
-      if (!this.speedSession) {
-        this.prepareSpeedTest();
-      }
-
-      if (this.speedTestInput) {
-        this.speedTestInput.disabled = false;
-        this.speedTestInput.value = '';
-        this.speedTestInput.placeholder = 'മുകളിലെ വാക്ക് കണ്ട് സ്പേസ് ബാർ അടിച്ച് ടൈപ്പ് ചെയ്യുക...';
-        this.speedTestInput.focus();
-        if (this.inputMode === 'touch') {
-          this.speedTestInput.setAttribute('inputmode', 'none');
-        }
-      }
-
-      const startBtn = document.getElementById('startSpeedTestBtn');
-      if (startBtn) startBtn.style.display = 'none';
-
-      this.speedSession.start(
-        (remainingSeconds, metrics) => {
-          this.updateLiveSpeedTimer(remainingSeconds);
-          this.updateLiveSpeedMetrics(metrics);
-        },
-        (finalMetrics) => {
-          this.showSpeedResults(finalMetrics);
-        }
-      );
-    }
-
-    handleSpeedKeyInput(char) {
-      if (!this.speedSession || !this.speedSession.isActive || !this.speedTestInput) return;
-
-      if (char === ' ') {
-        this.submitCurrentSpeedWord();
-      } else {
-        this.speedTestInput.value += char;
-        this.speedSession.currentInput = this.speedTestInput.value;
+        el.value = before + toInsert + after;
+        const newCursor = before.length + toInsert.length;
+        el.selectionStart = el.selectionEnd = newCursor;
+        this.speedSession.currentInput = el.value;
       }
     }
 

@@ -23,16 +23,37 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  let reqPath = decodeURI(req.url.split('?')[0]);
-  if (reqPath === '/' || reqPath === '') {
-    reqPath = '/index.html';
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8', 'Allow': 'GET, HEAD' });
+    res.end('Method Not Allowed');
+    return;
   }
 
-  const filePath = path.join(ROOT, reqPath);
+  let rawPath;
+  try {
+    rawPath = (req.url || '/').split('?')[0];
+    rawPath = decodeURIComponent(rawPath);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return;
+  }
 
-  // Security: prevent path traversal outside ROOT
-  if (!filePath.startsWith(ROOT)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
+  if (rawPath.includes('\0')) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return;
+  }
+
+  if (rawPath === '/' || rawPath === '') {
+    rawPath = '/index.html';
+  }
+
+  const filePath = path.resolve(ROOT, '.' + path.posix.normalize('/' + rawPath));
+
+  // Security: prevent path traversal outside ROOT (including sibling prefix bypass like ROOT + '-secret')
+  if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
   }
@@ -49,11 +70,23 @@ const server = http.createServer((req, res) => {
 
     res.writeHead(200, {
       'Content-Type': contentType,
+      'Content-Length': stats.size,
       'Cache-Control': 'no-cache',
       'Access-Control-Allow-Origin': '*'
     });
 
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+
     const stream = fs.createReadStream(filePath);
+    stream.on('error', () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      }
+      res.end('Internal Server Error');
+    });
     stream.pipe(res);
   });
 });

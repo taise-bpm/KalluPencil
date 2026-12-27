@@ -53,12 +53,12 @@
     KeyZ: { normal: 'െ', shift: 'എ', keyName: 'Z', labelNormal: 'െ', labelShift: 'എ' },
     KeyX: { normal: 'ം', shift: '\u200C', keyName: 'X', labelNormal: 'ം', labelShift: 'ZWNJ' },
     KeyC: { normal: 'മ', shift: 'ണ', keyName: 'C', labelNormal: 'മ', labelShift: 'ണ' },
-    KeyV: { normal: 'ന', shift: 'ന', keyName: 'V', labelNormal: 'ന', labelShift: 'ന' },
+    KeyV: { normal: 'ന', shift: 'ഩ', keyName: 'V', labelNormal: 'ന', labelShift: 'ഩ' },
     KeyB: { normal: 'വ', shift: 'ഴ', keyName: 'B', labelNormal: 'വ', labelShift: 'ഴ' },
     KeyN: { normal: 'ല', shift: 'ള', keyName: 'N', labelNormal: 'ല', labelShift: 'ള' },
     KeyM: { normal: 'സ', shift: 'ശ', keyName: 'M', labelNormal: 'സ', labelShift: 'ശ' },
     Comma: { normal: ',', shift: 'ഷ', keyName: ',', labelNormal: ',', labelShift: 'ഷ' },
-    Period: { normal: '.', shift: '।', keyName: '.', labelNormal: '.', labelShift: '।' },
+    Period: { normal: '.', shift: 'ഽ', keyName: '.', labelNormal: '.', labelShift: 'ഽ' },
     Slash: { normal: 'യ', shift: '?', keyName: '/', labelNormal: 'യ', labelShift: '?' }
   };
 
@@ -513,6 +513,7 @@
       this.correctCount = 0;
       this.errorCount = 0;
       this.startTime = null;
+      this.firstKeyTime = null;
       this.endTime = null;
       this.isActive = false;
     }
@@ -611,6 +612,9 @@
       if (!this.isActive) {
         this.start();
       }
+      if (!this.firstKeyTime) {
+        this.firstKeyTime = Date.now();
+      }
 
       const expected = this.getCurrentChar();
       if (!expected) return { finished: true };
@@ -686,17 +690,21 @@
       }
       if (this.currentIndex > 0) {
         this.currentIndex--;
+        if (this.correctCount > 0) this.correctCount--;
         this.chilluSubStep = 0;
         this.notify();
       }
     }
 
     getMetrics() {
-      const elapsedMinutes = (Math.max(Date.now(), this.endTime || Date.now()) - (this.startTime || Date.now())) / 60000;
+      const startTs = this.firstKeyTime || this.startTime || Date.now();
+      const endTs = this.endTime || Date.now();
+      const elapsedMs = Math.max(0, endTs - startTs);
       const totalTyped = this.correctCount + this.errorCount;
       const accuracy = totalTyped > 0 ? Math.round((this.correctCount / totalTyped) * 100) : 100;
       const wordsTyped = this.correctCount / 4;
-      const wpm = elapsedMinutes > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
+      const elapsedMinutes = Math.max(elapsedMs / 60000, 1 / 60);
+      const wpm = this.correctCount > 0 && elapsedMs > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
       const progress = this.targetText.length > 0 ? Math.round((this.currentIndex / this.targetText.length) * 100) : 0;
 
       let stars = 1;
@@ -734,12 +742,20 @@
         const data = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
         const existing = data[stageId] || { stars: 0, wpm: 0, accuracy: 0 };
 
-        data[stageId] = {
-          stars: Math.max(existing.stars, metrics.stars),
-          wpm: Math.max(existing.wpm, metrics.wpm),
-          accuracy: Math.max(existing.accuracy, metrics.accuracy),
-          completedAt: new Date().toISOString()
-        };
+        // Keep best cohesive run (stars -> wpm -> accuracy)
+        const isBetter =
+          metrics.stars > existing.stars ||
+          (metrics.stars === existing.stars && metrics.wpm > existing.wpm) ||
+          (metrics.stars === existing.stars && metrics.wpm === existing.wpm && metrics.accuracy > existing.accuracy);
+
+        if (isBetter) {
+          data[stageId] = {
+            stars: metrics.stars,
+            wpm: metrics.wpm,
+            accuracy: metrics.accuracy,
+            completedAt: new Date().toISOString()
+          };
+        }
 
         localStorage.setItem(this.storageKey, JSON.stringify(data));
       } catch {}
@@ -1023,12 +1039,11 @@
           const insert = btn.getAttribute('data-insert');
           if (insert) {
             this.insertText(insert);
-            feedback.feedback(false);
           }
         });
       });
 
-      this.container.querySelectorAll('.kb-key[data-code]').forEach((keyEl) => {
+      this.container.querySelectorAll('.kb-key[data-code][data-normal]').forEach((keyEl) => {
         this.bindTouchAndClick(keyEl, () => {
           const normalVal = keyEl.getAttribute('data-normal');
           const shiftVal = keyEl.getAttribute('data-shift');
@@ -1037,7 +1052,6 @@
 
           if (charToInsert) {
             this.insertText(charToInsert);
-            feedback.feedback(false);
 
             if (this.isShifted && !this.isCapsLocked) {
               this.setShift(false, false);
@@ -1050,7 +1064,6 @@
       if (backspaceBtn) {
         this.bindTouchAndClick(backspaceBtn, () => {
           this.smartBackspace();
-          feedback.feedback(true);
         });
       }
 
@@ -1058,7 +1071,6 @@
       if (spaceBtn) {
         this.bindTouchAndClick(spaceBtn, () => {
           this.insertText(' ');
-          feedback.feedback(false);
         });
       }
 
@@ -1096,11 +1108,13 @@
 
     bindTouchAndClick(element, handler) {
       let touched = false;
+      let touchResetTimer = null;
 
       element.addEventListener(
         'touchstart',
         (e) => {
           touched = true;
+          clearTimeout(touchResetTimer);
           element.classList.add('pressed');
           handler();
           e.preventDefault();
@@ -1112,6 +1126,7 @@
         'touchend',
         (e) => {
           element.classList.remove('pressed');
+          touchResetTimer = setTimeout(() => { touched = false; }, 500);
           e.preventDefault();
         },
         { passive: false }
@@ -1135,6 +1150,11 @@
 
     setupPhysicalKeyboardListeners() {
       window.addEventListener('keydown', (e) => {
+        // Ignore typing when a modal is open
+        if (this.options.isModalOpen && this.options.isModalOpen()) {
+          return;
+        }
+
         // If dropdown is focused, allow navigation or blur on keypress
         if (e.target && e.target.id === 'tutorStageSelect') {
           if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Tab' || e.key === 'Enter') {
@@ -1172,16 +1192,13 @@
           const charToInsert = isShift ? mapEntry.shift : mapEntry.normal;
           if (charToInsert) {
             this.insertText(charToInsert);
-            feedback.feedback(false);
           }
         } else if (code === 'Backspace') {
           e.preventDefault();
           this.smartBackspace();
-          feedback.feedback(true);
         } else if (code === 'Space') {
           e.preventDefault();
           this.insertText(' ');
-          feedback.feedback(false);
         }
       });
 
@@ -1249,6 +1266,11 @@
 
       // Initialize Virtual Keyboard
       this.keyboard = new StandaloneKeyboard(this.keyboardContainer, {
+        isModalOpen: () =>
+          Boolean(
+            (this.curriculumModal && !this.curriculumModal.classList.contains('hidden')) ||
+            (this.completionModal && !this.completionModal.classList.contains('hidden'))
+          ),
         getActiveTarget: () => ({
           insertText: (ch) => this.handleKeyInput(ch),
           smartBackspace: () => this.handleBackspace()
@@ -1306,31 +1328,43 @@
 
     loadStage(stageId, updateUrl = true) {
       if (!this.tutorEngine) return;
-      this.tutorEngine.loadStage(stageId);
+      const stage = this.tutorEngine.loadStage(stageId);
+      const resolvedId = stage.id;
+
+      this.closeCompletionModal();
+      this.closeCurriculumModal();
 
       // Update URL Hash for easy sharing/bookmarking
       if (updateUrl) {
         try {
-          history.replaceState(null, '', `#stage=${stageId}`);
+          history.replaceState(null, '', `#stage=${resolvedId}`);
         } catch {}
       }
 
-      // Save to localStorage
-      this.storage.set('ml_tutor_last_stage', stageId);
+      // Save resolved ID to localStorage
+      this.storage.set('ml_tutor_last_stage', resolvedId);
 
       // Sync select dropdown
       if (this.stageSelect) {
-        this.stageSelect.value = stageId;
+        this.stageSelect.value = resolvedId;
       }
 
       // Update Level Titles
-      const stage = this.tutorEngine.currentStage;
-      const currentLevel = TUTOR_LEVELS.find((lvl) => lvl.stages.some((s) => s.id === stageId));
+      const currentLevel = TUTOR_LEVELS.find((lvl) => lvl.stages.some((s) => s.id === resolvedId));
       const lvlTitleEl = document.getElementById('currentLevelTitle');
       const lvlSubEl = document.getElementById('currentLevelSubtitle');
 
       if (lvlTitleEl && currentLevel) lvlTitleEl.textContent = currentLevel.title;
       if (lvlSubEl && currentLevel) lvlSubEl.textContent = `${stage.title} • ${stage.description}`;
+
+      // Update prev/next button disabled state
+      const allStageIds = [];
+      TUTOR_LEVELS.forEach((lvl) => lvl.stages.forEach((s) => allStageIds.push(s.id)));
+      const idx = allStageIds.indexOf(resolvedId);
+      const prevBtn = document.getElementById('prevStageBtn');
+      const nextBtn = document.getElementById('nextStageBtn');
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= allStageIds.length - 1;
 
       this.startLesson();
     }
@@ -1379,10 +1413,11 @@
     renderTargetStream(targetText, currentIndex) {
       if (!this.targetStreamEl) return;
       const html = [];
+      const esc = (c) => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c;
 
       for (let i = 0; i < targetText.length; i++) {
         const ch = targetText[i];
-        const displayChar = ch === ' ' ? '␣' : ch;
+        const displayChar = ch === ' ' ? '␣' : esc(ch);
         if (i < currentIndex) {
           html.push(`<span class="char-done">${displayChar}</span>`);
         } else if (i === currentIndex) {
@@ -1693,9 +1728,10 @@
 
       const btn = document.getElementById('themeToggleBtn');
       if (btn) {
-        btn.innerHTML = theme === 'dark'
-          ? '<span class="icon">☀️</span> <span>ലൈറ്റ്</span>'
-          : '<span class="icon">🌙</span> <span>ഡാർക്ക്</span>';
+        const isDark = theme === 'dark';
+        btn.textContent = isDark ? '☀️' : '🌙';
+        btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+        btn.setAttribute('aria-label', btn.title);
       }
     }
 
@@ -1735,7 +1771,17 @@
 
       if (this.curriculumModal) {
         this.curriculumModal.addEventListener('click', (e) => {
-          if (e.target === this.curriculumModal) this.closeCurriculumModal();
+          if (e.target === this.curriculumModal || e.target.classList.contains('modal-backdrop')) {
+            this.closeCurriculumModal();
+          }
+        });
+      }
+
+      if (this.completionModal) {
+        this.completionModal.addEventListener('click', (e) => {
+          if (e.target === this.completionModal || e.target.classList.contains('modal-backdrop')) {
+            this.closeCompletionModal();
+          }
         });
       }
 
@@ -1766,6 +1812,7 @@
       const soundToggle = document.getElementById('soundToggleBtn');
       if (soundToggle) {
         soundToggle.classList.toggle('active', this.soundEnabled);
+        soundToggle.innerHTML = this.soundEnabled ? '<span>🔊 ശബ്ദം: ഓൺ</span>' : '<span>🔇 ശബ്ദം: ഓഫ്</span>';
         soundToggle.addEventListener('click', () => {
           this.soundEnabled = !this.soundEnabled;
           feedback.soundEnabled = this.soundEnabled;
@@ -1779,6 +1826,7 @@
       const hapticToggle = document.getElementById('hapticToggleBtn');
       if (hapticToggle) {
         hapticToggle.classList.toggle('active', this.hapticEnabled);
+        hapticToggle.innerHTML = this.hapticEnabled ? '<span>📳 വൈബ്രേഷൻ: ഓൺ</span>' : '<span>📳 വൈബ്രേഷൻ: ഓഫ്</span>';
         hapticToggle.addEventListener('click', () => {
           this.hapticEnabled = !this.hapticEnabled;
           feedback.hapticEnabled = this.hapticEnabled;

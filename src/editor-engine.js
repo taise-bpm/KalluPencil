@@ -219,7 +219,7 @@ export class MalayalamEditorEngine {
       const after = val.slice(end);
       el.value = before + after;
       this.setSelection(start, start);
-      this.saveState(el.value, start, start);
+      this.saveState(el.value, start, start, true);
       this.notify();
       return;
     }
@@ -273,7 +273,7 @@ export class MalayalamEditorEngine {
       const after = val.slice(end);
       el.value = before + after;
       this.setSelection(start, start);
-      this.saveState(el.value, start, start);
+      this.saveState(el.value, start, start, true);
       this.notify();
       return;
     }
@@ -298,7 +298,7 @@ export class MalayalamEditorEngine {
     const newAfter = after.slice(deleteLength);
     el.value = before + newAfter;
     this.setSelection(start, start);
-    this.saveState(el.value, start, start);
+    this.saveState(el.value, start, start, true);
     this.notify();
   }
 
@@ -320,8 +320,7 @@ export class MalayalamEditorEngine {
   checkAndNormalize() {
     if (!this.autoNormalizeChillus) return;
     const val = this.textarea.value;
-    // Replace traditional ZWJ chillu patterns with modern atomic chillus
-    const normalized = val
+    const normalizeText = (s) => s
       .replace(/\u0D23\u0D4D\u200D/g, '\u0D7A')
       .replace(/\u0D28\u0D4D\u200D/g, '\u0D7B')
       .replace(/\u0D30\u0D4D\u200D/g, '\u0D7C')
@@ -330,10 +329,15 @@ export class MalayalamEditorEngine {
       .replace(/\u0D15\u0D4D\u200D/g, '\u0D7F')
       .replace(/\u0D4D\u0D4D+/g, '\u0D4D'); // Remove duplicate viramas
 
+    const start = this.textarea.selectionStart;
+    const end = this.textarea.selectionEnd;
+    const normalized = normalizeText(val);
+
     if (normalized !== val) {
-      const cur = this.textarea.selectionStart;
+      const newStart = normalizeText(val.slice(0, start)).length;
+      const newEnd = start === end ? newStart : normalizeText(val.slice(0, end)).length;
       this.textarea.value = normalized;
-      this.setSelection(cur, cur);
+      this.setSelection(newStart, newEnd);
     }
   }
 

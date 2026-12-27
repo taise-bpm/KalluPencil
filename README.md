@@ -68,9 +68,11 @@ A modern, high-performance Malayalam InScript typing web application designed sp
 
 ## 🌐 Live Application
 
-* **Official Website:** [https://kallupencil.taise.in/](https://kallupencil.taise.in/)
-* **InScript Tutor:** [https://kallupencil.taise.in/tutor.html](https://kallupencil.taise.in/tutor.html)
-* **Speed Test:** [https://kallupencil.taise.in/speedtest.html](https://kallupencil.taise.in/speedtest.html)
+* **Home Hub:** [https://kallupencil.taise.in/](https://kallupencil.taise.in/)
+* **Typing Test:** [https://kallupencil.taise.in/speedtest.html](https://kallupencil.taise.in/speedtest.html)
+* **Learn & Practice InScript:** [https://kallupencil.taise.in/tutor.html](https://kallupencil.taise.in/tutor.html)
+* **Kallu Pencil Editor:** [https://kallupencil.taise.in/editor.html](https://kallupencil.taise.in/editor.html)
+* **About & Developer Info:** [https://kallupencil.taise.in/about.html](https://kallupencil.taise.in/about.html)
 * **Sitemap:** [https://kallupencil.taise.in/sitemap.xml](https://kallupencil.taise.in/sitemap.xml)
 
 ---

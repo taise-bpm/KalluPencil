@@ -48,44 +48,55 @@
   <meta name="theme-color" content="#0ea5e9">
   <title>കല്ലുപെൻസിൽ സ്പീഡ് ടെസ്റ്റ് | Kallu Pencil - മലയാളം ടൈപ്പിംഗ് സ്പീഡ് ടെസ്റ്റ്</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/speedtest.css">
+  <link rel="stylesheet" href="css/ui.css">
 </head>
 
 <body class="speedtest-app-body">
-  <main class="speedtest-standalone-app">
+  <!-- Unified Global Navigation Bar -->
+  <header class="kp-navbar-wrap">
+    <nav class="kp-navbar" aria-label="Primary Navigation">
+      <a href="index.html" class="kp-brand" title="കല്ലുപെൻസിൽ Home">
+        <span class="kp-brand-logo"><img src="icon.svg" alt="കല്ലുപെൻസിൽ Logo" width="34" height="34" /></span>
+        <span class="kp-brand-text">
+          <span class="kp-brand-ml">കല്ലുപെൻസിൽ</span>
+          <span class="kp-brand-en">Kallu Pencil</span>
+        </span>
+      </a>
 
-    <!-- Top Application Header -->
-    <header class="speedtest-app-header">
-      <div class="speedtest-brand-group">
-        <div class="speedtest-brand-icon" title="കല്ലുപെൻസിൽ (Kallu Pencil)">
-          <img src="icon.svg" alt="കല്ലുപെൻസിൽ Logo" width="42" height="42" />
-        </div>
-        <div>
-          <h1 class="speedtest-brand-title">
-            കല്ലുപെൻസിൽ സ്പീഡ് ടെസ്റ്റ്
-            <span class="speedtest-sub-badge">Kallu Pencil</span>
-            <span class="badge-speed">Speed Test Master</span>
-          </h1>
-        </div>
+      <div class="kp-nav-links" role="navigation">
+        <a href="index.html" class="kp-nav-link"><span class="kp-nav-icon">🏠</span><span>Home</span></a>
+        <a href="speedtest.html" class="kp-nav-link active" aria-current="page"><span class="kp-nav-icon">⚡</span><span>Typing Test</span></a>
+        <a href="tutor.html" class="kp-nav-link"><span class="kp-nav-icon">🎓</span><span>Learn InScript</span></a>
+        <a href="editor.html" class="kp-nav-link"><span class="kp-nav-icon">📝</span><span>Editor</span></a>
+        <a href="about.html" class="kp-nav-link"><span class="kp-nav-icon">ℹ️</span><span>About</span></a>
       </div>
 
-      <nav class="speedtest-header-nav" aria-label="പ്രധാന മെനു">
-        <a href="index.html" class="header-link-btn" title="പ്രധാന എഡിറ്ററിലേക്ക് മടങ്ങുക">
-          <span>📝 എഡിറ്റർ</span>
-        </a>
-        <a href="tutor.html" class="header-link-btn" title="ഇൻസ്ക്രിപ്റ്റ് ടൈപ്പിംഗ് ട്യൂട്ടറിലേക്ക് പോകുക">
-          <span>🎓 ട്യൂട്ടർ ആപ്പ്</span>
-        </a>
+      <div class="kp-nav-right">
+        <button type="button" id="themeToggleBtn" class="kp-theme-btn" title="Switch Theme" aria-label="Switch Theme">☀️</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="speedtest-standalone-app">
+
+    <!-- Compact Speed Test Utility Strip -->
+    <div class="kp-app-strip">
+      <div class="kp-strip-title">
+        <h1>⚡ ടൈപ്പിംഗ് സ്പീഡ് ടെസ്റ്റ് <span class="kp-mini-badge">Speed Test Master</span></h1>
+      </div>
+
+      <div class="kp-strip-controls">
         <button class="header-link-btn" id="soundToggleBtn" type="button" title="ശബ്ദം ഓൺ/ഓഫ് ചെയ്യുക">
           <span class="icon">🔊</span> <span>ശബ്ദം: ഓൺ</span>
         </button>
-        <button class="header-link-btn" id="themeToggleBtn" type="button" title="ലൈറ്റ് / ഡാർക്ക് തീം മാറ്റുക">
-          <span class="icon">☀️</span> <span>ലൈറ്റ് മോഡ്</span>
-        </button>
-      </nav>
-    </header>
+      </div>
+    </div>
 
     <!-- Test Configuration Ribbon (Compact Dropdown Bar) -->
     <section class="speedtest-config-ribbon" aria-label="ടെസ്റ്റ് ക്രമീകരണങ്ങൾ">

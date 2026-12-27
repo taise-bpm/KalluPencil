@@ -48,56 +48,67 @@
   <meta name="theme-color" content="#0ea5e9">
   <title>കല്ലുപെൻസിൽ ട്യൂട്ടർ | Kallu Pencil - ഇൻസ്ക്രിപ്റ്റ് ടൈപ്പിംഗ് ട്യൂട്ടർ</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/tutor.css">
+  <link rel="stylesheet" href="css/ui.css">
 </head>
 
 <body class="tutor-app-body">
-  <main class="tutor-standalone-app">
+  <!-- Unified Global Navigation Bar -->
+  <header class="kp-navbar-wrap">
+    <nav class="kp-navbar" aria-label="Primary Navigation">
+      <a href="index.html" class="kp-brand" title="കല്ലുപെൻസിൽ Home">
+        <span class="kp-brand-logo"><img src="icon.svg" alt="കല്ലുപെൻസിൽ Logo" width="34" height="34" /></span>
+        <span class="kp-brand-text">
+          <span class="kp-brand-ml">കല്ലുപെൻസിൽ</span>
+          <span class="kp-brand-en">Kallu Pencil</span>
+        </span>
+      </a>
 
-    <!-- Top Application Header -->
-    <header class="tutor-app-header">
-      <div class="tutor-brand-group">
-        <div class="tutor-brand-icon" title="കല്ലുപെൻസിൽ (Kallu Pencil)">
-          <img src="icon.svg" alt="കല്ലുപെൻസിൽ Logo" width="38" height="38" />
-        </div>
-        <div>
-          <h1 class="tutor-brand-title">
-            കല്ലുപെൻസിൽ ട്യൂട്ടർ
-            <span class="brand-sub-badge">Kallu Pencil</span>
-            <span class="badge">InScript Master</span>
-          </h1>
-          <a href="index.html" class="back-editor-link" title="കല്ലുപെൻസിൽ പ്രധാന എഡിറ്ററിലേക്ക് മടങ്ങുക">
-            <span>← കല്ലുപെൻസിൽ എഡിറ്റർ (Open Editor)</span>
-          </a>
-        </div>
+      <div class="kp-nav-links" role="navigation">
+        <a href="index.html" class="kp-nav-link"><span class="kp-nav-icon">🏠</span><span>Home</span></a>
+        <a href="speedtest.html" class="kp-nav-link"><span class="kp-nav-icon">⚡</span><span>Typing Test</span></a>
+        <a href="tutor.html" class="kp-nav-link active" aria-current="page"><span class="kp-nav-icon">🎓</span><span>Learn InScript</span></a>
+        <a href="editor.html" class="kp-nav-link"><span class="kp-nav-icon">📝</span><span>Editor</span></a>
+        <a href="about.html" class="kp-nav-link"><span class="kp-nav-icon">ℹ️</span><span>About</span></a>
       </div>
 
-      <div class="tutor-header-controls">
+      <div class="kp-nav-right">
+        <button type="button" id="themeToggleBtn" class="kp-theme-btn" title="Switch Theme" aria-label="Switch Theme">☀️</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="tutor-standalone-app">
+
+    <!-- Compact Tutor Progress & Utility Strip -->
+    <div class="kp-app-strip">
+      <div class="kp-strip-title">
+        <h1>🎓 ഇൻസ്ക്രിപ്റ്റ് ട്യൂട്ടർ <span class="kp-mini-badge">InScript Master</span></h1>
         <div class="stars-summary-pill" id="totalStarsPill" title="മൊത്തം നേടിയ സ്റ്റാറുകൾ">
           ⭐ 0 / 60
         </div>
         <div class="overall-progress-track" title="മൊത്തം കോഴ്സ് പുരോഗതി">
           <div class="overall-progress-fill" id="overallProgressBar"></div>
         </div>
-        <a href="speedtest.html" class="btn btn-secondary" style="text-decoration: none;" title="കല്ലുപെൻസിൽ സ്പീഡ് ടെസ്റ്റ് ആപ്പിലേക്ക് പോകുക">
-          <span>⚡ സ്പീഡ് ടെസ്റ്റ്</span>
-        </a>
+      </div>
+
+      <div class="kp-strip-controls">
         <button class="btn btn-secondary" id="openCurriculumBtn" type="button" title="സമ്പൂർണ്ണ പാഠ്യപദ്ധതി കാണുക">
           <span>📚 എല്ലാ പാഠങ്ങളും</span>
         </button>
         <button class="btn btn-secondary" id="soundToggleBtn" type="button" title="ശബ്ദം ഓൺ/ഓഫ്">
-          <span>🔊 ശബ്ദം: ഓഫ്</span>
+          <span>🔇 ശബ്ദം: ഓഫ്</span>
         </button>
         <button class="btn btn-secondary" id="hapticToggleBtn" type="button" title="വൈബ്രേഷൻ ഓൺ/ഓഫ്">
           <span>📳 വൈബ്രേഷൻ: ഓൺ</span>
         </button>
-        <button class="btn btn-secondary" id="themeToggleBtn" type="button" title="ലൈറ്റ് / ഡാർക്ക് തീം മാറ്റുക">
-          <span class="icon">☀️</span> <span>ലൈറ്റ്</span>
-        </button>
       </div>
-    </header>
+    </div>
 
     <!-- Subnav / Stage Navigation Bar -->
     <nav class="tutor-subnav-strip" aria-label="പാഠങ്ങൾ തിരഞ്ഞെടുക്കുക">

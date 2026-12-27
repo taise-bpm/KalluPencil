@@ -164,6 +164,7 @@ export class TutorEngine {
     this.correctCount = 0;
     this.errorCount = 0;
     this.startTime = null;
+    this.firstKeyTime = null;
     this.endTime = null;
     this.isActive = false;
   }
@@ -262,6 +263,9 @@ export class TutorEngine {
     if (!this.isActive) {
       this.start();
     }
+    if (!this.firstKeyTime) {
+      this.firstKeyTime = Date.now();
+    }
 
     const expected = this.getCurrentChar();
     if (!expected) return { finished: true };
@@ -337,17 +341,21 @@ export class TutorEngine {
     }
     if (this.currentIndex > 0) {
       this.currentIndex--;
+      if (this.correctCount > 0) this.correctCount--;
       this.chilluSubStep = 0;
       this.notify();
     }
   }
 
   getMetrics() {
-    const elapsedMinutes = (Math.max(Date.now(), this.endTime || Date.now()) - (this.startTime || Date.now())) / 60000;
+    const startTs = this.firstKeyTime || this.startTime || Date.now();
+    const endTs = this.endTime || Date.now();
+    const elapsedMs = Math.max(0, endTs - startTs);
     const totalTyped = this.correctCount + this.errorCount;
     const accuracy = totalTyped > 0 ? Math.round((this.correctCount / totalTyped) * 100) : 100;
     const wordsTyped = this.correctCount / 4;
-    const wpm = elapsedMinutes > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
+    const elapsedMinutes = Math.max(elapsedMs / 60000, 1 / 60);
+    const wpm = this.correctCount > 0 && elapsedMs > 0 ? Math.round(wordsTyped / elapsedMinutes) : 0;
     const progress = this.targetText.length > 0 ? Math.round((this.currentIndex / this.targetText.length) * 100) : 0;
 
     let stars = 1;
@@ -383,13 +391,20 @@ export class TutorEngine {
       const data = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
       const existing = data[stageId] || { stars: 0, wpm: 0, accuracy: 0 };
 
-      // Keep best performance
-      data[stageId] = {
-        stars: Math.max(existing.stars, metrics.stars),
-        wpm: Math.max(existing.wpm, metrics.wpm),
-        accuracy: Math.max(existing.accuracy, metrics.accuracy),
-        completedAt: new Date().toISOString()
-      };
+      // Keep best cohesive run (stars -> wpm -> accuracy)
+      const isBetter =
+        metrics.stars > existing.stars ||
+        (metrics.stars === existing.stars && metrics.wpm > existing.wpm) ||
+        (metrics.stars === existing.stars && metrics.wpm === existing.wpm && metrics.accuracy > existing.accuracy);
+
+      if (isBetter) {
+        data[stageId] = {
+          stars: metrics.stars,
+          wpm: metrics.wpm,
+          accuracy: metrics.accuracy,
+          completedAt: new Date().toISOString()
+        };
+      }
 
       localStorage.setItem(this.storageKey, JSON.stringify(data));
     } catch {
